@@ -1,0 +1,17 @@
+<?php
+
+class database
+{
+    protected $conn;
+    public function __construct()
+    {
+        $this->connect();
+    }
+    public function connect()
+    {
+        $this->conn = new mysqli("localhost", "root", "", "web_db");
+        if ($this->conn->connect_error) {
+            die("Connection failed" . $this->conn->connect_error);
+        }
+    }
+}
