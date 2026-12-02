@@ -1,5 +1,5 @@
 <?php
-// Latihan 2: simpan isi keranjang dan hitung total melalui session.
+// Latihan 2: counter kunjungan, keranjang, dan total harga memakai session.
 require_once 'session.php';
 
 $products = [
@@ -12,8 +12,12 @@ if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['clear'])) {
+$resetCount = $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_count']);
+
+if ($resetCount) {
+    $_SESSION['visit_count'] = 0;
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['clear_cart'])) {
         $_SESSION['cart'] = [];
     } elseif (
         isset($_POST['product_id'], $_POST['quantity'])
@@ -28,8 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    header('Location: cart.php');
+    header('Location: latihan_session.php');
     exit();
+} else {
+    $_SESSION['visit_count'] = ($_SESSION['visit_count'] ?? 0) + 1;
 }
 
 $total = 0;
@@ -39,11 +45,16 @@ $total = 0;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Latihan 2 - Keranjang</title>
+    <title>Latihan Session</title>
 </head>
 <body>
-    <h1>Latihan 2: Keranjang belanja session</h1>
+    <h1>Latihan 2: Session</h1>
+    <p>Anda mengunjungi halaman ini <?= (int) $_SESSION['visit_count'] ?> kali.</p>
+    <form method="post">
+        <button type="submit" name="reset_count" value="1">Reset counter</button>
+    </form>
 
+    <h2>Keranjang</h2>
     <form method="post">
         <label for="product_id">Produk:</label>
         <select id="product_id" name="product_id">
@@ -53,16 +64,15 @@ $total = 0;
         </select>
         <label for="quantity">Jumlah:</label>
         <input id="quantity" type="number" name="quantity" min="1" value="1" required>
-        <button type="submit">Tambah ke keranjang</button>
+        <button type="submit">Tambah</button>
     </form>
 
-    <h2>Isi keranjang</h2>
     <?php if ($_SESSION['cart'] === []): ?>
         <p>Keranjang masih kosong.</p>
     <?php else: ?>
         <table border="1">
             <thead>
-                <tr><th>Produk</th><th>Jumlah</th><th>Harga</th><th>Subtotal</th></tr>
+                <tr><th>Produk</th><th>Jumlah</th><th>Subtotal</th></tr>
             </thead>
             <tbody>
                 <?php foreach ($_SESSION['cart'] as $id => $quantity): ?>
@@ -72,19 +82,17 @@ $total = 0;
                         <tr>
                             <td><?= htmlspecialchars($products[$id]['name'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $quantity ?></td>
-                            <td>Rp<?= number_format($products[$id]['price'], 0, ',', '.') ?></td>
                             <td>Rp<?= number_format($subtotal, 0, ',', '.') ?></td>
                         </tr>
                     <?php endif; ?>
                 <?php endforeach; ?>
-                <tr><th colspan="3">Total</th><th>Rp<?= number_format($total, 0, ',', '.') ?></th></tr>
+                <tr><th colspan="2">Total</th><th>Rp<?= number_format($total, 0, ',', '.') ?></th></tr>
             </tbody>
         </table>
     <?php endif; ?>
-
     <form method="post">
-        <button type="submit" name="clear" value="1">Kosongkan keranjang</button>
+        <button type="submit" name="clear_cart" value="1">Kosongkan keranjang</button>
     </form>
-    <p><a href="index.php">Kembali ke daftar latihan</a></p>
+    <a href="index.php">Kembali</a>
 </body>
 </html>

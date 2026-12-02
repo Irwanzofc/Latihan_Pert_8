@@ -51,7 +51,27 @@ class user extends Database
             return null;
         }
 
-        return password_verify($password, $user['password']) ? $user : null;
+        if (password_verify($password, $user['password'])) {
+            return $user;
+        }
+
+        $passwordInfo = password_get_info($user['password']);
+        if (
+            ($passwordInfo['algo'] === null || $passwordInfo['algo'] === 0)
+            && hash_equals($user['password'], $password)
+        ) {
+            // Migrasi password plaintext lama ke hash setelah kecocokan pertama.
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $this->conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+            $stmt->bind_param("si", $hashedPassword, $user['id']);
+            $stmt->execute();
+            $stmt->close();
+
+            $user['password'] = $hashedPassword;
+            return $user;
+        }
+
+        return null;
     }
 }
 
