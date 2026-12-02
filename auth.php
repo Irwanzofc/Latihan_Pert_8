@@ -7,7 +7,7 @@ class Auth
 {
     public function wajibLogin()
     {
-        if (empty($_SESSION['login'])) {
+        if (empty($_SESSION['login']) || empty($_SESSION['user_id'])) {
             header('Location: login.php');
             exit();
         }

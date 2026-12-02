@@ -28,6 +28,7 @@ $dataUser = $user->authenticateUserBynama(trim($_POST['nama']), $_POST['password
 if ($dataUser) {
     session_regenerate_id(true);
     $_SESSION['login'] = true;
+    $_SESSION['user_id'] = (int) $dataUser['id'];
     $_SESSION['user'] = $dataUser['nama'];
     $_SESSION['role'] = $dataUser['role'];
     $_SESSION['last_activity'] = time();
