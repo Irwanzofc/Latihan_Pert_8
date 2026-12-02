@@ -1,9 +1,10 @@
 <?php
 
-session_start();
+// Latihan RBAC: arahkan pengguna ke halaman sesuai role.
 require_once 'auth.php';
 
-wajibLogin();
+$auth = new Auth();
+$auth->wajibLogin();
 
 switch ($_SESSION['role'] ?? '') {
     case 'admin':

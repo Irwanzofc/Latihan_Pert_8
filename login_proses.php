@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+// Latihan 2, RBAC, 4, 5, dan tugas mandiri: verifikasi login dan buat session aman.
+require_once 'session.php';
 
 require_once 'user.php';
 
@@ -16,8 +17,9 @@ if (
     || trim($_POST['nama']) === ''
     || $_POST['password'] === ''
 ) {
-    http_response_code(400);
-    exit('nama dan password wajib diisi.');
+    $_SESSION['flash'] = 'Nama dan password wajib diisi.';
+    header('Location: login.php');
+    exit();
 }
 
 $user = new user();
@@ -25,13 +27,29 @@ $dataUser = $user->authenticateUserBynama(trim($_POST['nama']), $_POST['password
 
 if ($dataUser) {
     session_regenerate_id(true);
-    $_SESSION['is_login'] = true;
-    $_SESSION['nama'] = $dataUser['nama'];
+    $_SESSION['login'] = true;
+    $_SESSION['user'] = $dataUser['nama'];
     $_SESSION['role'] = $dataUser['role'];
+    $_SESSION['last_activity'] = time();
+    $_SESSION['user_agent_hash'] = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+
+    // Latihan cookie: hitung login berhasil pada browser ini.
+    $loginCount = isset($_COOKIE['login_count']) && is_numeric($_COOKIE['login_count'])
+        ? (int) $_COOKIE['login_count'] + 1
+        : 1;
+    $secureCookie = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+    setcookie('login_count', (string) $loginCount, [
+        'expires' => time() + 30 * 24 * 60 * 60,
+        'path' => '/',
+        'secure' => $secureCookie,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 
     header("Location: dashboard.php");
     exit();
 } else {
-    http_response_code(401);
-    exit('Login gagal. Nama atau password salah.');
+    $_SESSION['flash'] = 'Login gagal. Nama atau password salah.';
+    header('Location: login.php');
+    exit();
 }

@@ -1,16 +1,6 @@
-<!-- Note: -->
-<!-- require_once hanya nyertakan/mengcopy code sekali saja ke php tujuan -->
-<!-- parent:: fungsinya untuk mengcopy instruksi/perintah sebelumnya/mewarisi di class sebelumnya -->
-<!-- Untuk menampilkan getAllUsers tambahkan $user = new user(); yang fungsinya untuk memanggil method getAllUsers -->
-<!-- $user = new user(); fungsi untuk memanggil method getAllUsers -->
-<!-- $user->getAllUsers(); fungsi untuk menampilkan semua pengguna -->
-<!-- $stmt yaitu statement -->
-<!-- password_hash() fungsinya untuk menghash password atau mengenkripsi password -->
-<!-- VALUES (?, ?, ?) fungsinya untuk menentukan nilai yang akan dimasukkan ke dalam kolom-kolom tertentu,cara kerjanya php bertanya ke database -->
-<!-- $stmt->bind_param() fungsinya untuk mengikat parameter ke statement -->
-<!-- "sss" fungsinya untuk menentukan tipe data dari parameter yang diikat -->
 <?php
 
+// Latihan RBAC dan 5: akses user dengan prepared statement dan verifikasi hash password.
 require_once 'database.php';
 
 class user extends Database
@@ -61,25 +51,7 @@ class user extends Database
             return null;
         }
 
-        if (password_verify($password, $user['password'])) {
-            return $user;
-        }
-
-        $passwordInfo = password_get_info($user['password']);
-        if (
-            ($passwordInfo['algo'] === null || $passwordInfo['algo'] === 0)
-            && hash_equals($user['password'], $password)
-        ) {
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $this->conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-            $stmt->bind_param("si", $hashedPassword, $user['id']);
-            $stmt->execute();
-            $stmt->close();
-            $user['password'] = $hashedPassword;
-            return $user;
-        }
-
-        return null;
+        return password_verify($password, $user['password']) ? $user : null;
     }
 }
 
